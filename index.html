@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pip and the Glimmer Isles</title>
+<meta name="claude:search" content="An original 3D platform adventure game for phones and desktop browsers. You guide Pip, a round sprout spirit with a leaf crown, through floating grassland islands, jumping, wall-jumping and ground-pounding to collect glimmers and hidden Sun Shards before reaching the beacon. It has toon-shaded cartoon graphics, touch joystick controls and synthesised music. A 3D platformer in the style of console mascot adventure games.">
+<meta name="theme-color" content="#2f8fe6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <div id="pad">
+    <button class="tb" id="b-crouch" aria-label="Crouch / ground pound"><span>▼</span><small>Pound</small></button>
+    <button class="tb" id="b-action" aria-label="Spin"><span>↻</span><small>Spin</small></button>
+    <button class="tb big" id="b-jump" aria-label="Jump"><span>▲</span><small>Jump</small></button>
+  </div>
+  <button class="tb sm" id="b-cam" aria-label="Reset camera">⟲</button>
+</div>
+
+<div id="hud" hidden>
+  <div class="hud-left">
+    <div id="hearts"></div>
+    <div class="pill" id="lives-pill"><i class="pip-ico"></i><b id="lives">3</b></div>
+  </div>
+  <div class="hud-mid">
+    <div class="pill" id="glim-pill"><i class="gem-ico"></i><b id="glim">0</b><span id="glim-total"></span></div>
+    <div class="pill" id="shard-pill"><i class="shard-ico"></i><b id="shards">0</b>/3</div>
+  </div>
+  <div class="hud-right">
+    <div class="pill score"><b id="score">0</b><span id="time">0:00</span></div>
+    <button class="tb sm" id="b-pause" aria-label="Pause">❚❚</button>
+  </div>
+</div>
+<div id="toast"><b></b><span></span></div>
+<div id="floats"></div>
+<div id="fade"></div>
+
+<div id="overlay">
+  <section class="screen" id="s-loading">
+    <h1 class="logo">Pip <small>and the</small> Glimmer Isles</h1>
+    <div class="bar"><i id="load-bar"></i></div>
+    <p id="load-msg">Growing the islands…</p>
+  </section>
+
+  <section class="screen" id="s-main" hidden>
+    <h1 class="logo">Pip <small>and the</small> Glimmer Isles</h1>
+    <div class="col">
+      <button class="btn primary" data-go="continue" id="btn-continue">Continue</button>
+      <button class="btn primary" data-go="play" id="btn-play">Start adventure</button>
+      <button class="btn" data-go="worlds">World select</button>
+      <div class="row">
+        <button class="btn" data-go="settings">Settings</button>
+        <button class="btn" data-go="help">How to play</button>
+      </div>
+    </div>
+    <p class="fine">An original game. Best in landscape with sound on.</p>
+  </section>
+
+  <section class="screen" id="s-worlds" hidden>
+    <h2>Choose a world</h2>
+    <div class="cards" id="world-cards"></div>
+    <button class="btn" data-go="main">Back</button>
+  </section>
+
+  <section class="screen" id="s-levels" hidden>
+    <h2 id="levels-title">Grassland Kingdom</h2>
+    <div class="cards" id="level-cards"></div>
+    <button class="btn" data-go="worlds">Back</button>
+  </section>
+
+  <section class="screen" id="s-settings" hidden>
+    <h2>Settings</h2>
+    <div class="settings">
+      <label>Music <input type="range" id="set-music" min="0" max="1" step="0.05"></label>
+      <label>Sound effects <input type="range" id="set-sfx" min="0" max="1" step="0.05"></label>
+      <label class="check"><input type="checkbox" id="set-muted"> Mute all sound</label>
+      <label>Camera sensitivity <input type="range" id="set-camSens" min="0.3" max="2.5" step="0.1"></label>
+      <label>Camera distance <input type="range" id="set-camDist" min="0.6" max="1.5" step="0.05"></label>
+      <label class="check"><input type="checkbox" id="set-autoCam"> Camera follows automatically</label>
+      <label class="check"><input type="checkbox" id="set-invertY"> Invert camera up/down</label>
+      <label>Joystick sensitivity <input type="range" id="set-stickSens" min="0.6" max="1.6" step="0.05"></label>
+      <label>Button size <input type="range" id="set-buttonScale" min="0.8" max="1.4" step="0.05"></label>
+      <label>Touch controls
+        <select id="set-touchControls"><option value="auto">Automatic</option><option value="on">Always show</option><option value="off">Hide</option></select></label>
+      <label>Graphics
+        <select id="set-quality"><option value="auto">Automatic</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low (fastest)</option></select></label>
+      <button class="btn danger" id="btn-reset-save">Erase saved progress</button>
+    </div>
+    <button class="btn primary" data-go="back">Done</button>
+  </section>
+
+  <section class="screen" id="s-help" hidden>
+    <h2>How to play</h2>
+    <div class="help">
+      <div><h3>Goal</h3><p>Cross the islands and touch the glowing beacon at the summit. Collect glimmers, find the 3 hidden Sun Shards and look for secrets.</p></div>
+      <div><h3>Touch</h3><p>Left thumb: drag anywhere on the left to move (push far to run; keep running to sprint). Right thumb: Jump, Spin, Pound. Swipe the right side to turn the camera. ⟲ resets it.</p></div>
+      <div><h3>Keyboard</h3><p>WASD / arrows move · Shift sprint · Space jump · J spin · K or C crouch / pound · Q / V turn camera · R reset camera · mouse drag looks · Esc pause.</p></div>
+      <div><h3>Moves</h3><p><b>Jump chain:</b> jump again just as you land, at speed, for a higher jump and then a flip jump.<br><b>Double jump:</b> jump again in mid-air.<br><b>Variable jump:</b> hold Jump to go higher.<br><b>Wall jump:</b> slide down a tall wall and press Jump.<br><b>Long jump:</b> while running, hold Pound and press Jump.<br><b>Backflip:</b> standing still, hold Pound and press Jump.<br><b>Ground pound:</b> press Pound in mid-air. Breaks crates and wakes up marked stumps.<br><b>Spin:</b> hits nearby enemies and slows your fall.</p></div>
+    </div>
+    <button class="btn primary" data-go="back">Got it</button>
+  </section>
+
+  <section class="screen" id="s-pause" hidden>
+    <h2>Paused</h2>
+    <div class="col">
+      <button class="btn primary" data-go="resume">Resume</button>
+      <button class="btn" data-go="restart">Restart level</button>
+      <div class="row">
+        <button class="btn" data-go="settings">Settings</button>
+        <button class="btn" data-go="help">How to play</button>
+      </div>
+      <button class="btn" data-go="quit">Main menu</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-complete" hidden>
+    <h2 class="win">Level complete!</h2>
+    <p id="c-name"></p>
+    <div class="summary" id="c-summary"></div>
+    <p id="c-best" class="best"></p>
+    <div class="col">
+      <button class="btn primary" data-go="next" id="btn-next">Next level</button>
+      <div class="row">
+        <button class="btn" data-go="restart">Play again</button>
+        <button class="btn" data-go="quit">Main menu</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-gameover" hidden>
+    <h2>Out of lives</h2>
+    <p>Pip needs a rest. Try again from the start of the level.</p>
+    <div class="col">
+      <button class="btn primary" data-go="restart">Try again</button>
+      <button class="btn" data-go="quit">Main menu</button>
+    </div>
+  </section>
+</div>
+
+<div id="rotate"><div class="phone"></div><p>Turn your phone sideways to play</p></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
