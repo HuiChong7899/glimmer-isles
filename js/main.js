@@ -100,6 +100,7 @@ class App {
   }
 
   startLevel(id, opts = {}) {
+    this.ui.fade(false, 0.4); // clear any death fade (e.g. after game over)
     this.game?.dispose();
     this.game = new Game(this, LEVELS[id], opts);
     this.levelId = id;

@@ -50,6 +50,9 @@
 | 8 restarts: geometry count stable (159), objects not duplicated | Pass |
 | Emulated Pixel 7 landscape: stick, jump while holding the stick (multi-touch), camera swipe, pause/resume, no scrolling | Pass |
 
+### Fixes after first release
+- Game over left the screen black after "Try again" or "Main menu": the death fade was never cleared. Starting a level now always clears it. Retested: both buttons show the game again.
+
 ### Known issues / limitations
 - Not yet tested on a physical Android phone (needs you; see the README). The headless browser renders in software, so frame rates measured here say nothing about real devices.
 - Canvas textures used for crates and signs are recreated on each restart (about 1 extra texture each time, freed when the level is disposed).
